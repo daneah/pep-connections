@@ -52,8 +52,17 @@ def test_get_topics():
     assert connect.get_topics("Topic: Cool, Awesome Man!") == {"cool", "awesome-man"}
 
 
-def test_get_authors():
-    assert connect.get_authors("Author: John Doe <john.doe@gmail.com>, Frank Clark") == {"John Doe", "Frank Clark"}
+@pytest.mark.parametrize(
+    "input_string, expected",
+    [
+        ("Author: John Doe <john.doe@gmail.com>, Frank Clark", {"John Doe", "Frank Clark"}),
+        ("Author: Fred L. Drake, Jr. <fred@example.com>", {"Fred L. Drake, Jr."}),
+        ("Author: John Doe, Jr., Frank Clark", {"John Doe, Jr.", "Frank Clark"}),
+        ("Author: Frank Clark, John Doe, Jr.", {"Frank Clark", "John Doe, Jr."}),
+    ],
+)
+def test_get_authors(input_string, expected):
+    assert connect.get_authors(input_string) == expected
 
 
 def test_get_delegate():

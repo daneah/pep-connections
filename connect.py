@@ -81,7 +81,9 @@ def get_authors(pep_content: str) -> set[str]:
     """Get the authors of the PEP."""
     authors = re.findall(r"Author: (.*)", pep_content)
     if authors:
-        return {author.split(" <")[0].strip() for author in authors[0].split(", ")}
+        # Keep the comma in names like "Fred L. Drake, Jr." (PEPs 160 and 205).
+        names = re.split(r", (?!Jr\.(?:[ ,]|$))", authors[0])
+        return {author.split(" <")[0].strip() for author in names}
     return set()
 
 
